@@ -1,51 +1,62 @@
 # Instalar o Plano Financeiro (GitHub Pages + Google Sheets)
 
-- **App:** fica no GitHub Pages, em `https://hraphael1815.github.io/plano-financeiro/`. As atualizações chegam sozinhas.
-- **Dados:** ficam na sua planilha do Google. O app conversa com ela por uma "API" protegida por uma chave secreta.
+- **App oficial:** `https://hraphael1815.github.io/plano-financeiro/`
+- **Versão de teste:** `https://hraphael1815.github.io/plano-financeiro/teste/`. Tem dados e conexão separados do app oficial.
+- **Dados:** ficam na sua planilha do Google. O app conversa com ela por uma "API" (Apps Script) protegida por chave secreta.
 
-Você só faz a parte do Google **uma vez**.
-
-## 1. Planilha + API (uma vez só)
-1. Abra **https://sheets.new** e dê o nome **Plano Financeiro** à planilha.
-   Se você já criou a planilha antes, use a mesma.
+## 1. Planilha + API (Code.gs versão 3)
+1. Abra a planilha **Plano Financeiro** (ou crie uma em **https://sheets.new**).
 2. Menu **Extensões → Apps Script**.
-3. No arquivo **Código.gs**: apague tudo e cole o conteúdo de `google-sheets/Code.gs`.
-   Se existir um arquivo **index.html** de antes, pode excluí-lo (⋮ → Excluir).
-4. Salve com **Ctrl+S**.
-5. Na barra de cima, escolha a função **gerarChave** e clique em **▶ Executar**.
-   - Na primeira vez ele pede autorização: **Revisar permissões** → sua conta → **Avançado → Acessar (não seguro) → Permitir**. É o seu próprio script.
-   - No **Registro de execução** aparece `SUA CHAVE ...`. Copie essa chave.
-6. **Implantar → Nova implantação** → engrenagem ⚙ → **App da Web**:
-   - **Executar como:** Eu
-   - **Quem pode acessar:** **Qualquer pessoa**. Isso é necessário para o app acessar a planilha, e os dados continuam protegidos pela chave.
-   - **Implantar** e copie a **URL** (termina em `/exec`).
-   - Se você já tinha implantado antes, use **Implantar → Gerenciar implantações → ✏ → Versão: Nova versão**, troque o acesso para "Qualquer pessoa" e implante. A URL continua a mesma.
+3. No arquivo **Código.gs**, apague tudo e cole o conteúdo de `google-sheets/Code.gs`. Salve com **Ctrl+S**.
+4. **Só na primeira vez:** escolha a função **gerarChave** e clique em **▶ Executar**.
+   - Autorize: **Revisar permissões → Avançado → Acessar → Permitir**.
+   - Copie a chave que aparece no registro.
+   - Se você já tinha gerado uma chave, **não rode de novo**: a chave antiga continua valendo.
+5. Para implantar:
+   - **Primeira vez:** **Implantar → Nova implantação** → ⚙ **App da Web** → Executar como: **Eu** · Quem pode acessar: **Qualquer pessoa** → **Implantar**. Copie a URL que termina em `/exec`.
+   - **Atualizando:** **Implantar → Gerenciar implantações → ✏ → Versão: Nova versão → Implantar**. A URL continua a mesma.
+
+### O que acontece na primeira vez que a versão 3 é usada (automático)
+- São criadas cópias de segurança das abas atuais: **"Backup Lançamentos …"** e **"Backup Categorias …"**, ocultas na planilha.
+- A aba **Lançamentos** ganha colunas novas **no fim**: responsável, forma de pagamento, cartão, conta, fatura, recorrência, versão. As colunas antigas não mudam.
+- Uma nova aba, **Cadastros**, guarda cartões, contas, pagamentos de fatura, orçamentos, metas, recorrências e responsáveis.
+- O app converte a categoria antiga **"Cartão"**:
+  - cada subitem (Nubank, Neon…) vira um **cartão cadastrado**;
+  - as faturas antigas viram compras no crédito na categoria **"Fatura de cartão (histórico)"**;
+  - as faturas que estavam pagas ganham um **pagamento de fatura**.
+  - Os totais dos meses não mudam.
+- A API nova continua aceitando o app oficial antigo. Dá para atualizar o Code.gs antes de atualizar o app.
 
 ## 2. Conectar o app
-1. Abra o app no computador: `https://hraphael1815.github.io/plano-financeiro/`
+1. Abra o app no computador.
 2. **Ajustes → Conectar à planilha do Google** → cole a **URL** e a **chave** → **Conectar**.
+
+A versão de teste precisa ser conectada separadamente. Se ela for conectada **à mesma planilha**, o que você lançar no teste vai para a planilha real.
 
 ## 3. Instalar no celular
 - **Android (Chrome):**
-  1. No app do computador, vá em **Ajustes → Copiar link para outro celular** e mande para você mesmo (WhatsApp, e-mail).
-  2. Abra o link no Chrome do celular: o app já entra conectado.
-  3. Menu **⋮ → Instalar app** (ou "Adicionar à tela inicial").
+  1. No app do computador, vá em **Ajustes → Copiar link para outro celular** e envie para você.
+  2. Abra o link no Chrome do celular.
+  3. Menu **⋮ → Instalar app**.
 - **iPhone (Safari):**
-  1. Abra `https://hraphael1815.github.io/plano-financeiro/` → **Compartilhar → Adicionar à Tela de Início**.
+  1. Abra o app → **Compartilhar → Adicionar à Tela de Início**.
   2. Abra o app pelo ícone novo → **Ajustes** → cole a URL e a chave.
-  3. No iPhone, o app instalado não enxerga o que foi salvo no Safari. Por isso é preciso colar a URL e a chave dentro do app.
 
 ## Sua esposa
-- **Android:** mande para ela o mesmo "link para outro celular".
+- **Android:** mande o "link para outro celular".
 - **iPhone:** mande a URL e a chave separadamente.
 
-O link e a chave dão acesso às finanças: envie só para ela.
-
-## Levar dados que já estão no PC
-1. No app antigo (o `index.html` aberto direto do computador): **Ajustes → Exportar backup**.
-2. No app novo, já conectado: **Ajustes → Importar backup**.
+## Sincronização entre os dois aparelhos
+- **Versão de cada registro:** se os dois mudarem o mesmo lançamento quase ao mesmo tempo, a planilha **não sobrescreve**. O app mostra um **conflito** em Ajustes para você escolher qual versão fica.
+- **Sem internet:** os lançamentos ficam guardados no aparelho ("Offline · N pendentes") e são enviados sozinhos quando a conexão volta, mesmo que o app tenha sido fechado.
+- **Recorrências** criadas nos dois aparelhos não duplicam: cada lançamento recorrente tem um código fixo.
 
 ## Segurança
-- A chave fica só nos aparelhos conectados, nunca no código publicado no GitHub.
-- Se a chave vazar, rode **gerarChave** de novo no Apps Script. A chave antiga para de funcionar, e você conecta os aparelhos com a nova.
-- Mexa nos dados pelo app. Na planilha você pode olhar e filtrar, mas não altere as colunas escondidas (ids).
+- A chave fica só nos aparelhos conectados. Ela nunca vai para o código publicado no GitHub.
+- O link de configuração usa a parte depois do `#`, que não é enviada a nenhum servidor. Mesmo assim, ele dá acesso às finanças: envie só para quem pode ver.
+- Se a chave vazar: rode **gerarChave** de novo. A antiga para de funcionar, e você reconecta os aparelhos com a nova.
+- Mexa nos dados **pelo app**. Na planilha, as colunas escondidas (ids, versão) não devem ser alteradas.
+
+## Voltar atrás, se precisar
+- As abas **Backup …** guardam os dados como estavam antes da migração.
+- No projeto, a marca `antes-atualizacao-completa` do git guarda o código anterior.
