@@ -455,7 +455,8 @@ const lastDayOf = ym => new Date(+ym.slice(0,4), +ym.slice(5), 0).getDate();
 function parseValor(s){
   s = String(s).trim().replace(/[R$\s]/g,'');
   if(!s) return NaN;
-  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');          // 1.234,56
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');        // 1.000 ou 12.500 = milhar
   return Math.round(parseFloat(s)*100)/100;
 }
 const ICON = {
@@ -1314,7 +1315,7 @@ function renderSheet(focus){
     ${isExp && !F.id && F.parcelas>1 ? `<div class="frow" style="margin-top:10px">
         <label class="field">Próxima parcela é a<input class="in" type="number" min="1" max="${F.parcelas}" id="spi" value="${F.parcStart}"></label>
         <div class="sub" style="align-self:end;padding-bottom:4px">Compra nova: deixe 1. Já em andamento (ex.: comprou em 10x e a próxima é a 4ª): coloque 4.</div></div>
-      <div class="sub" style="margin-top:8px">Serão criadas ${F.parcelas-F.parcStart+1} contas mensais de ${fmt(parseValor(F.value)||0)} (parcelas ${F.parcStart} a ${F.parcelas}), a primeira vencendo em ${F.date.split('-').reverse().join('/')}.${F.parcStart>1?` As parcelas 1 a ${F.parcStart-1} contam como já pagas.`:''} ${F.paid?'Só a primeira fica marcada como paga.':''}</div>`:''}
+      <div class="sub" style="margin-top:8px">Valor total da compra: <b>${fmt(parseValor(F.value)||0)}</b> em ${F.parcelas}x de <b>${fmt(splitParcelas(parseValor(F.value)||0,F.parcelas)[0])}</b>. Serão criadas ${F.parcelas-F.parcStart+1} contas mensais (parcelas ${F.parcStart} a ${F.parcelas}), a primeira vencendo em ${F.date.split('-').reverse().join('/')}.${F.parcStart>1?` As parcelas 1 a ${F.parcStart-1} contam como já pagas.`:''} ${F.paid?'Só a primeira fica marcada como paga.':''}</div>`:''}
     <button class="btn primary save" type="submit">${F.id?'Salvar alterações':'Adicionar'}</button>
     ${F.id?`<button type="button" class="btn danger save" id="sdel" style="margin-top:8px;background:transparent">${icon('trash')}Excluir</button>`:''}
   </form></div>`;
@@ -1397,10 +1398,11 @@ function submitSheet(){
     if(!e){ toast('Esse lançamento foi excluído em outro aparelho'); closeSheet(); render(); return; }
     delete e.subId; Object.assign(e, base, {date:F.date}); toast('Lançamento atualizado');
   } else if(isExp && F.parcelas>1){
-    const g=uid(), d0=+F.date.slice(8), start=F.parcStart||1;
+    // o valor digitado é o TOTAL da compra; cada parcela = total ÷ nº de parcelas (centavos que sobram vão nas primeiras)
+    const g=uid(), d0=+F.date.slice(8), start=F.parcStart||1, vals=splitParcelas(v, F.parcelas);
     for(let i=start;i<=F.parcelas;i++){ const k=i-start, ym=ymAdd(F.date.slice(0,7),k);
-      state.entries.push({...base, id:uid(), date:`${ym}-${pad(Math.min(d0,lastDayOf(ym)))}`, paid:k===0?F.paid:false, parc:{g,i,n:F.parcelas}}); }
-    toast(`${F.parcelas-start+1} parcelas de ${fmt(v)} criadas`);
+      state.entries.push({...base, value:vals[i-1], id:uid(), date:`${ym}-${pad(Math.min(d0,lastDayOf(ym)))}`, paid:k===0?F.paid:false, parc:{g,i,n:F.parcelas}}); }
+    toast(`${fmt(v)} em ${F.parcelas}x de ${fmt(vals[0])} — ${F.parcelas-start+1} parcela${F.parcelas-start?'s':''} criada${F.parcelas-start?'s':''}`);
   } else {
     state.entries.push({...base, id:uid(), date:F.date});
     toast(`${c.name}${F.subId?' · '+c.subs.find(s=>s.id===F.subId).name:''}: ${fmt(v)} adicionado`);
@@ -1408,6 +1410,10 @@ function submitSheet(){
   ui.lastDate = F.date;
   if(!F.id && F.date.slice(0,7)!==ui.ym) ui.ym = F.date.slice(0,7);
   save(); closeSheet(); render();
+}
+function splitParcelas(total, n){
+  const cents = Math.round(total*100), base = Math.floor(cents/n), extra = cents - base*n;
+  return Array.from({length:n}, (_,i)=> (base + (i<extra?1:0))/100);
 }
 function submitGroupEdit(){
   const v = parseValor(F.value), c = catById(F.catId);
