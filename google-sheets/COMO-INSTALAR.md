@@ -1,6 +1,6 @@
 # Instalar o Plano Financeiro (GitHub Pages + Google Sheets)
 
-- **App:** fica no GitHub Pages, em `https://SEU-USUARIO.github.io/plano-financeiro/`. As atualizações chegam sozinhas.
+- **App:** fica no GitHub Pages, em `https://hraphael1815.github.io/plano-financeiro/`. As atualizações chegam sozinhas.
 - **Dados:** ficam na sua planilha do Google. O app conversa com ela por uma "API" protegida por uma chave secreta.
 
 Você só faz a parte do Google **uma vez**.
@@ -22,7 +22,7 @@ Você só faz a parte do Google **uma vez**.
    - Se você já tinha implantado antes, use **Implantar → Gerenciar implantações → ✏ → Versão: Nova versão**, troque o acesso para "Qualquer pessoa" e implante. A URL continua a mesma.
 
 ## 2. Conectar o app
-1. Abra o app no computador: `https://SEU-USUARIO.github.io/plano-financeiro/`
+1. Abra o app no computador: `https://hraphael1815.github.io/plano-financeiro/`
 2. **Ajustes → Conectar à planilha do Google** → cole a **URL** e a **chave** → **Conectar**.
 
 ## 3. Instalar no celular
@@ -31,7 +31,7 @@ Você só faz a parte do Google **uma vez**.
   2. Abra o link no Chrome do celular: o app já entra conectado.
   3. Menu **⋮ → Instalar app** (ou "Adicionar à tela inicial").
 - **iPhone (Safari):**
-  1. Abra `https://SEU-USUARIO.github.io/plano-financeiro/` → **Compartilhar → Adicionar à Tela de Início**.
+  1. Abra `https://hraphael1815.github.io/plano-financeiro/` → **Compartilhar → Adicionar à Tela de Início**.
   2. Abra o app pelo ícone novo → **Ajustes** → cole a URL e a chave.
   3. No iPhone, o app instalado não enxerga o que foi salvo no Safari. Por isso é preciso colar a URL e a chave dentro do app.
 
